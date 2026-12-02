@@ -1,5 +1,6 @@
 #include "terra_gyro.h"
 
+#include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
@@ -16,11 +17,20 @@ static float accel_z = 0.0f;
 
 bool terraGyroBegin()
 {
-    // Change these pins if your ESP32-S3 board uses different I2C pins.
+#if defined(TERRA_ESP32S3) || defined(TERRA_ESP32)
+
+    // ESP32 / ESP32-S3 allow custom I2C pins.
     const int SDA_PIN = 21;
     const int SCL_PIN = 47;
 
     Wire.begin(SDA_PIN, SCL_PIN);
+
+#else
+
+    // Arduino Nano uses its fixed hardware I2C pins.
+    Wire.begin();
+
+#endif
 
     if (!mpu.begin())
     {
@@ -45,12 +55,10 @@ void terraGyroUpdate()
 
     mpu.getEvent(&accel, &gyro, &temp);
 
-    // Gyroscope values are radians/second.
     gyro_x = gyro.gyro.x;
     gyro_y = gyro.gyro.y;
     gyro_z = gyro.gyro.z;
 
-    // Accelerometer values are m/s².
     accel_x = accel.acceleration.x;
     accel_y = accel.acceleration.y;
     accel_z = accel.acceleration.z;
